@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
+            // 1. 投稿したユーザーのID（usersテーブルのidと自動で紐付き、ユーザーが消えたら投稿も消える設定）
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            // 2. タイトル（曲名など）
+            $table->string('title');
+            // 3. 本文（歌詞やポエムは長文になるので、stringではなくtextを使います）
+            $table->text('body');
             $table->timestamps();
         });
     }

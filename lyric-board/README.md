@@ -1,58 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎵 Lyric & Music Collaboration Board (仮名)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## プロジェクトの概要
+作詞に行き詰まっている人や、作曲をしたいけれど歌詞がない人をマッチングする、掲示板型のWebアプリケーションです。
+「コミュニティに縛られないゆるい繋がり」をコンセプトに、ポエムや歌詞を起点とした自由な音楽制作のコラボレーションを促進します。
 
-## About Laravel
+## 開発の目的
+* 個人開発を通じた、Webアプリケーションの構造と開発フローの学習
+* MVCアーキテクチャの深い理解と実践
+* チーム開発を意識したCI/CDパイプラインの構築とクラウドへのデプロイ
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ターゲット層
+* 作詞に行き詰まっている人
+* 曲を作りたいが、その一歩を踏み出せない（歌詞がない）人
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 技術スタック
+* **バックエンド:** PHP, Laravel (MVCモデルでの実装)
+* **データベース:** MySQL
+* **インフラ:** Oracle Cloud Infrastructure (Always Free枠 / Computeインスタンス)
+* **CI/CD:** GitHub Actions
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 実装ロードマップ
 
-## Learning Laravel
+### フェーズ1: MVP (Minimum Viable Product)
+* ユーザー登録・ログイン機能（メールアドレス不要、独自のID番号＋パスワードのみ）
+* ポエム・歌詞の投稿機能
+* タイムライン（投稿の一覧表示）機能
+* 公開コメント機能（歌詞に対するアイデアや、SoundCloud/YouTubeなどの音源リンクの共有）
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### フェーズ2: コミュニティ機能の拡張
+* ステータス管理機能（「作曲者募集中」「制作進行中」「完成！」などのタグ付け）
+* いいね・お気に入り機能
+* フォロー機能
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### フェーズ3: 自動化とデプロイ
+* GitHub Actionsを用いたCI/CDの構築（自動テスト環境の整備）
+* Oracle Cloudへの継続的デリバリー（自動デプロイ）
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### フェーズ4: クローズドコミュニケーション
+* DM（ダイレクトメッセージ）機能
 
-## Agentic Development
+## データベース設計 (ER定義)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+本システムは、メールアドレスを使用しない独自のIDログイン方式と、発起人（リーダー）が柔軟にコントロールできるコミュニティのアクセス制御を特徴としています。
 
-```bash
-composer require laravel/boost --dev
+### 1. ユーザー情報 `users`
+独自のID番号とパスワードでログインするためのテーブル。メールアドレスは保持しません。
 
-php artisan boost:install
-```
+| カラム名 | データ型 | 制約 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `id` | BigInteger | Primary Key | ユーザーID（自動連番） |
+| `login_id` | String(20) | Unique, Not Null | ログイン用のID（システム側で自動発行する一意の文字列/数字） |
+| `name` | String(50) | Not Null | サイト内で表示されるニックネーム |
+| `password` | String(255) | Not Null | 暗号化されたパスワード |
+| `created_at` | Timestamp | Nullable | 作成日時 |
+| `updated_at` | Timestamp | Nullable | 更新日時 |
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. 投稿（コミュニティ） `posts`
+ポエムや歌詞の起点となるプロジェクトを管理するテーブル。発起人がアクセス権限を設定可能です。
 
-## Contributing
+| カラム名 | データ型 | 制約 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `id` | BigInteger | Primary Key | 投稿ID |
+| `user_id` | BigInteger | Foreign Key | 発起人（リーダー）のユーザーID |
+| `title` | String(100) | Nullable | タイトル（無題も許容するため空欄OK） |
+| `body` | Text | Not Null | 歌詞・ポエムの本文 |
+| `access_level` | Integer | Not Null, Default: 0 | **公開設定**<br>0: パブリック（誰でも閲覧・参加可）<br>1: セミオープン（誰でも閲覧可、参加は承認制）<br>2: クローズド（承認された人のみ閲覧・参加可） |
+| `created_at` | Timestamp | Nullable | 投稿日時 |
+| `updated_at` | Timestamp | Nullable | 更新日時 |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. 参加者管理 `post_members`
+`access_level` が 1（セミオープン）または 2（クローズド）のコミュニティにおいて、参加リクエストと承認状態を管理するテーブル。
 
-## Code of Conduct
+| カラム名 | データ型 | 制約 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `id` | BigInteger | Primary Key | 管理ID |
+| `post_id` | BigInteger | Foreign Key | 参加対象の投稿ID |
+| `user_id` | BigInteger | Foreign Key | リクエストを送ったユーザーID |
+| `status` | Integer | Not Null, Default: 0 | **承認ステータス**<br>0: 承認待ち<br>1: 承認済み<br>2: 拒否 |
+| `created_at` | Timestamp | Nullable | リクエスト日時 |
+| `updated_at` | Timestamp | Nullable | 更新日時 |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. コメント・アイデア `comments`
+コミュニティ内での発言や、歌詞・メロディの提案を管理するテーブル。
 
-## Security Vulnerabilities
+| カラム名 | データ型 | 制約 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `id` | BigInteger | Primary Key | コメントID |
+| `post_id` | BigInteger | Foreign Key | 書き込み先の投稿ID |
+| `user_id` | BigInteger | Foreign Key | 書き込んだユーザーID |
+| `type` | Integer | Not Null, Default: 0 | **発言の種類**<br>0: 発言（感想・応援など）<br>1: 案（歌詞やメロディの具体的な提案） |
+| `body` | Text | Not Null | コメント本文 |
+| `audio_url` | String(255) | Nullable | 参考音源リンク（SoundCloud/YouTube等。任意） |
+| `created_at` | Timestamp | Nullable | コメント日時 |
+| `updated_at` | Timestamp | Nullable | 更新日時 |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 💻 開発環境の構築 (For Developers)
 
-## License
+本プロジェクトでは、環境構築のハードルを下げ、誰もが即座に開発に参加できるよう、Windowsネイティブの **Laravel Herd** と軽量データベースの **SQLite** を採用しています。DockerやWSLの複雑な設定は一切不要です。
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 前提条件
+* [Laravel Herd](https://herd.laravel.com/windows) がインストールされていること
+* Git がインストールされていること
+
+### セットアップ手順
+
+1. **リポジトリのクローン**
+   ```bash
+   git clone https://github.com/yuzu-1193/board.git
+   cd [プロジェクトのディレクトリ名]
